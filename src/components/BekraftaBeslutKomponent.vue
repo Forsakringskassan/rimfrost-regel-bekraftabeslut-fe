@@ -68,6 +68,12 @@ function formatDate(value?: string | null) {
   return value.includes('T') ? value.split('T')[0] : value;
 }
 
+// Fornamn/efternamn saknas när regeltjänsten inte fick svar från folkbokföringen.
+const kundNamn = computed(() => {
+  const kund = store.data?.kund;
+  return [kund?.fornamn, kund?.efternamn].filter(Boolean).join(' ') || '-';
+});
+
 const KON_TEXT: Record<string, string> = { MAN: 'Man', KVINNA: 'Kvinna' };
 
 function formatKon(kon?: string) {
@@ -140,7 +146,7 @@ onUnmounted(() => {
       <f-static-field>
         <template #label><span>Kund</span></template>
         <template #default>
-          <span>{{ store.data.kund.fornamn ?? "Jane" }} {{ store.data.kund.efternamn ?? "Doe" }}</span>
+          <span>{{ kundNamn }}</span>
         </template>
       </f-static-field>
 
@@ -209,7 +215,7 @@ onUnmounted(() => {
         </f-static-field>
         <f-static-field>
           <template #label><span>Belopp</span></template>
-          <template #default><span>{{ ers.belopp }} kr</span></template>
+          <template #default><span>{{ medEnhet(ers.belopp, 'kr') }}</span></template>
         </f-static-field>
         <f-static-field>
           <template #label><span>Beräkningsgrund</span></template>

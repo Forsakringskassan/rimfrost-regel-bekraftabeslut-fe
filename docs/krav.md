@@ -32,7 +32,8 @@ beslutsbekräftelse-formulär i ett förmåns-/ersättningsärende. Handläggare
   (DBG-FR-05.1): kundens namn och kön; anställningens organisationsnamn, organisationsnummer,
   arbetstid, anställningsdag och sista anställningsdag; samt för varje ersättning
   beslutsutfall, period, omfattning, belopp, beräkningsgrund och avslagsanledning (visas vid
-  avslag eller när en anledning finns). Saknade värden visas som "-". Tekniska id:n
+  avslag eller när en anledning finns, annars "Ej angiven" vid avslag). Övriga saknade värden
+  visas som "-". Tekniska id:n
   (`handlaggning_id`, `ersattning_id`) och `ersattningstyp` (ett id utan namn i BFF-svaret)
   visas inte.
 

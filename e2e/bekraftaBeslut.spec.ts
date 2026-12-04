@@ -55,7 +55,7 @@ test.describe("BekraftaBeslutKomponent", () => {
     await expect(falt("Organisationsnummer")).toContainText("232100-0198");
     await expect(falt("Arbetstid")).toContainText("100 %");
     await expect(falt("Anställningsdag")).toContainText("2020-01-01");
-    await expect(falt("Sista anställningsdag")).toContainText("-");
+    await expect(falt("Sista anställningsdag")).toHaveText(/Sista anställningsdag\s*-\s*$/);
 
     const rader = page.locator(".ersattning-rad");
     await expect(rader).toHaveCount(2);
@@ -85,6 +85,25 @@ test.describe("BekraftaBeslutKomponent", () => {
     ]) {
       await expect(info).not.toContainText(id);
     }
+  });
+
+  test("visar - och Ej angiven när BFF:en saknar värden", async ({ page }) => {
+    const [forsta, andra] = mockBeslutsData.ersattning;
+    await mockBffApis(page, {
+      ...mockBeslutsData,
+      // Regeltjänsten sätter inga kunduppgifter när folkbokföringen inte svarar.
+      kund: { anstallning: {} } as unknown as typeof mockBeslutsData.kund,
+      ersattning: [forsta, { ...andra, avslagsanledning: null }],
+    });
+    await gotoApp(page);
+
+    const info = page.locator(".beslut-information");
+    for (const label of ["Kund", "Kön", "Organisation", "Organisationsnummer", "Arbetstid"]) {
+      await expect(
+        info.locator(":scope > *").filter({ has: page.getByText(label, { exact: true }) }),
+      ).toHaveText(new RegExp(`${label}\\s*-\\s*$`));
+    }
+    await expect(page.locator(".ersattning-rad").nth(1)).toContainText("Ej angiven");
   });
 
   test("hämtar uppgiftsbeskrivning vid tooltip-klick", async ({ page }) => {
