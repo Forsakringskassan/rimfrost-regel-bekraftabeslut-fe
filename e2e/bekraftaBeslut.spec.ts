@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   defaultBekraftaStatus,
   devAuthorization,
@@ -34,6 +34,57 @@ test.describe("BekraftaBeslutKomponent", () => {
     await expect(page.getByText("40000 kr")).toBeVisible();
     await expect(page.getByText("20000 kr")).toBeVisible();
     await expect(page.locator(".error-message")).not.toBeVisible();
+  });
+
+  // DBG-FR-05.1: varje kund- och sakuppgift i BFF:ens GetDataResponse ska synas.
+  // Tekniska id:n (handlaggning_id, ersattning_id) och ersattningstyp (ett id utan
+  // namn i BFF-svaret) visas inte.
+  test("visar alla kund- och ersättningsuppgifter från BFF:en", async ({ page }) => {
+    await mockBffApis(page);
+    await gotoApp(page);
+
+    const info = page.locator(".beslut-information");
+    // Det fält (FStaticField) i `container` som har etiketten `label`.
+    const faltI = (container: Locator, label: string) =>
+      container.locator(":scope > *").filter({ has: page.getByText(label, { exact: true }) });
+    const falt = (label: string) => faltI(info, label);
+
+    await expect(falt("Kund")).toContainText("Lisa Tass");
+    await expect(falt("Kön")).toContainText("Kvinna");
+    await expect(falt("Organisation")).toContainText("Region Dalarna");
+    await expect(falt("Organisationsnummer")).toContainText("232100-0198");
+    await expect(falt("Arbetstid")).toContainText("100 %");
+    await expect(falt("Anställningsdag")).toContainText("2020-01-01");
+    await expect(falt("Sista anställningsdag")).toContainText("-");
+
+    const rader = page.locator(".ersattning-rad");
+    await expect(rader).toHaveCount(2);
+
+    const forsta = rader.nth(0);
+    await expect(faltI(forsta, "Beslutsutfall")).toContainText("JA");
+    await expect(faltI(forsta, "Period")).toContainText("2025-12-01 – 2025-12-31");
+    await expect(faltI(forsta, "Omfattning")).toContainText("100 %");
+    await expect(faltI(forsta, "Belopp")).toContainText("40000 kr");
+    await expect(faltI(forsta, "Beräkningsgrund")).toContainText("1600 kr");
+    // Avslagsanledning visas bara vid avslag eller när BFF:en skickar en.
+    await expect(forsta.getByText("Avslagsanledning")).toHaveCount(0);
+
+    const andra = rader.nth(1);
+    await expect(faltI(andra, "Beslutsutfall")).toContainText("NEJ");
+    await expect(faltI(andra, "Avslagsanledning")).toContainText(
+      "Djuret behövde inte vård under perioden",
+    );
+    await expect(faltI(andra, "Period")).toContainText("2026-01-01 – 2026-01-31");
+    await expect(faltI(andra, "Omfattning")).toContainText("50 %");
+    await expect(faltI(andra, "Belopp")).toContainText("20000 kr");
+    await expect(faltI(andra, "Beräkningsgrund")).toContainText("800 kr");
+
+    for (const id of [
+      mockBeslutsData.handlaggning_id,
+      ...mockBeslutsData.ersattning.flatMap((e) => [e.ersattning_id, e.ersattningstyp]),
+    ]) {
+      await expect(info).not.toContainText(id);
+    }
   });
 
   test("hämtar uppgiftsbeskrivning vid tooltip-klick", async ({ page }) => {

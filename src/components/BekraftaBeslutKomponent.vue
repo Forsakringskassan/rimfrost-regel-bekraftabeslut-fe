@@ -63,9 +63,20 @@ function handleTooltipOpen() {
   }
 }
 
-function formatDate(value?: string) {
+function formatDate(value?: string | null) {
   if (!value) return '';
   return value.includes('T') ? value.split('T')[0] : value;
+}
+
+const KON_TEXT: Record<string, string> = { MAN: 'Man', KVINNA: 'Kvinna' };
+
+function formatKon(kon?: string) {
+  return (kon && KON_TEXT[kon]) || '-';
+}
+
+/** Tal med enhet, eller "-" när värdet saknas (0 är ett giltigt värde). */
+function medEnhet(value: number | null | undefined, enhet: string) {
+  return value === null || value === undefined ? '-' : `${value} ${enhet}`;
 }
 
 onMounted(async () => {
@@ -134,9 +145,42 @@ onUnmounted(() => {
       </f-static-field>
 
       <f-static-field>
+        <template #label><span>Kön</span></template>
+        <template #default><span>{{ formatKon(store.data.kund.kon) }}</span></template>
+      </f-static-field>
+
+      <f-static-field>
         <template #label><span>Organisation</span></template>
         <template #default>
           <span>{{ store.data.kund.anstallning?.organisationsnamn || '-' }}</span>
+        </template>
+      </f-static-field>
+
+      <f-static-field>
+        <template #label><span>Organisationsnummer</span></template>
+        <template #default>
+          <span>{{ store.data.kund.anstallning?.organisationsnummer || '-' }}</span>
+        </template>
+      </f-static-field>
+
+      <f-static-field>
+        <template #label><span>Arbetstid</span></template>
+        <template #default>
+          <span>{{ medEnhet(store.data.kund.anstallning?.arbetstid_procent, '%') }}</span>
+        </template>
+      </f-static-field>
+
+      <f-static-field>
+        <template #label><span>Anställningsdag</span></template>
+        <template #default>
+          <span>{{ formatDate(store.data.kund.anstallning?.anstallningsdag) || '-' }}</span>
+        </template>
+      </f-static-field>
+
+      <f-static-field>
+        <template #label><span>Sista anställningsdag</span></template>
+        <template #default>
+          <span>{{ formatDate(store.data.kund.anstallning?.sista_anstallningsdag) || '-' }}</span>
         </template>
       </f-static-field>
 
@@ -149,6 +193,10 @@ onUnmounted(() => {
           <template #label><span>Beslutsutfall</span></template>
           <template #default><span>{{ ers.beslutsutfall ?? '-' }}</span></template>
         </f-static-field>
+        <f-static-field v-if="ers.beslutsutfall === 'NEJ' || ers.avslagsanledning">
+          <template #label><span>Avslagsanledning</span></template>
+          <template #default><span>{{ ers.avslagsanledning || 'Ej angiven' }}</span></template>
+        </f-static-field>
         <f-static-field>
           <template #label><span>Period</span></template>
           <template #default>
@@ -156,8 +204,16 @@ onUnmounted(() => {
           </template>
         </f-static-field>
         <f-static-field>
+          <template #label><span>Omfattning</span></template>
+          <template #default><span>{{ medEnhet(ers.omfattning_procent, '%') }}</span></template>
+        </f-static-field>
+        <f-static-field>
           <template #label><span>Belopp</span></template>
           <template #default><span>{{ ers.belopp }} kr</span></template>
+        </f-static-field>
+        <f-static-field>
+          <template #label><span>Beräkningsgrund</span></template>
+          <template #default><span>{{ medEnhet(ers.berakningsgrund, 'kr') }}</span></template>
         </f-static-field>
       </div>
 
