@@ -2,6 +2,18 @@
 
 Changelog of rimfrost-regel-bekraftabeslut-fe.
 
+## 0.0.6 (2026-12-08)
+
+### Bug Fixes
+
+-  address review comments (FKPOC-1576) ([42882](https://github.com/Forsakringskassan/rimfrost-regel-bekraftabeslut-fe/commit/42882d3c314ad4f) LisaWedin_Ductus)  
+-  show every kund and ersättning field the BFF sends (FKPOC-1576) ([36483](https://github.com/Forsakringskassan/rimfrost-regel-bekraftabeslut-fe/commit/364833b40e4469f) LisaWedin_Ductus)  
+
+### Other changes
+
+
+## rimfrost-1_3 (2026-11-24)
+
 ## 0.0.5 (2026-11-24)
 
 ### Bug Fixes
