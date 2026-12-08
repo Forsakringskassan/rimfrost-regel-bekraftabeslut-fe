@@ -28,6 +28,14 @@ beslutsbekräftelse-formulär i ett förmåns-/ersättningsärende. Handläggare
 - **BEKF-FR-01.3** Beslutsbekräftelse ska endast vara möjlig om referensdata innehåller ett
   fastställt statusvärde; annars ska ett tydligt meddelande visas och formuläret döljas.
 - **BEKF-FR-01.4** Handläggaren ska kunna öppna en hjälptext som beskriver uppgiftstypen.
+- **BEKF-FR-01.5** Gränssnittet ska visa alla kund- och sakuppgifter som BFF:en returnerar
+  (DBG-FR-05.1): kundens namn och kön; anställningens organisationsnamn, organisationsnummer,
+  arbetstid, anställningsdag och sista anställningsdag; samt för varje ersättning
+  beslutsutfall, period, omfattning, belopp, beräkningsgrund och avslagsanledning (visas vid
+  avslag eller när en anledning finns, annars "Ej angiven" vid avslag). Övriga saknade värden
+  visas som "-". Tekniska id:n
+  (`handlaggning_id`, `ersattning_id`) och `ersattningstyp` (ett id utan namn i BFF-svaret)
+  visas inte.
 
 ### BEKF-FR-02 — Bekräfta beslut
 
