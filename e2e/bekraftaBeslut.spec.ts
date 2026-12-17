@@ -190,6 +190,29 @@ test.describe("BekraftaBeslutKomponent", () => {
     await expect(button).toBeEnabled();
   });
 
+  // Sedan FKUI 6.65 är inaktiverade knappar bara aria-disabled och går att klicka på.
+  // Det är FButtons egen spärr som ska hindra att något skickas.
+  test("skickar inget när den inaktiverade knappen klickas", async ({ page }) => {
+    await mockBffApis(page);
+    await gotoApp(page);
+
+    const bffAnrop: string[] = [];
+    page.on("request", (req) => {
+      if (req.method() !== "GET" && req.url().includes("/api/regel/bekraftabeslut")) {
+        bffAnrop.push(`${req.method()} ${req.url()}`);
+      }
+    });
+
+    await page.locator("#avslutstyp").selectOption({ label: "Automatiskt avslut" });
+    const button = page.getByRole("button", { name: "Bekräfta beslut", exact: true });
+    await expect(button).toBeDisabled();
+    await button.click({ force: true });
+    await page.waitForTimeout(300);
+
+    expect(bffAnrop).toEqual([]);
+    await expect(button).toHaveText("Bekräfta beslut");
+  });
+
   test("visar fel när fastställt-status saknas i referensdata", async ({ page }) => {
     await mockBffApis(page, undefined, {
       ...mockReferensdata,
