@@ -164,6 +164,17 @@ test.describe("BekraftaBeslutKomponent", () => {
     expect(doneBody.handlaggningId).toBe(mockBeslutsData.handlaggning_id);
   });
 
+  // FKPOC-1648: FKUI 6.52+ kräver size/variant på FButton, annars tappar knappen stilen.
+  // Utseendet ska vara som före uppgraderingen: medium primary.
+  test("visar Bekräfta beslut som FKUI-knapp i medium primary", async ({ page }) => {
+    await mockBffApis(page);
+    await gotoApp(page);
+
+    const button = page.getByRole("button", { name: "Bekräfta beslut", exact: true });
+    await expect(button).toHaveClass(/\bbutton--primary\b/);
+    await expect(button).toHaveClass(/\bbutton--medium\b/);
+  });
+
   test("knappen är inaktiverad tills alla tre val är gjorda", async ({ page }) => {
     await mockBffApis(page);
     await gotoApp(page);
