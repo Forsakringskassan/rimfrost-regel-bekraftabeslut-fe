@@ -73,10 +73,10 @@
       <p>Kattfakta: {{ catFact }}</p>
     </div>
     <div>
-      <FButton @click="productStore.increaseCount">Öka räknare</FButton>
-      <FButton @click="fetchTestData" :disabled="loading">Hämta Att-göra</FButton>
+      <FButton size="medium" variant="primary" @click="productStore.increaseCount">Öka räknare</FButton>
+      <FButton size="medium" variant="primary" @click="fetchTestData" :disabled="loading">Hämta Att-göra</FButton>
     <!-- Button to fetch a random cat fact, disabled while loading -->
-      <FButton @click="fetchCatFact" :disabled="catLoading">Hämta Kattfakta</FButton>
+      <FButton size="medium" variant="primary" @click="fetchCatFact" :disabled="catLoading">Hämta Kattfakta</FButton>
     </div>
   </div>
 </template>

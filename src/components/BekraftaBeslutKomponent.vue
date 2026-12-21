@@ -256,6 +256,8 @@ onUnmounted(() => {
 
       <f-button
         :key="String(buttonDisabled)"
+        size="medium"
+        variant="primary"
         :disabled="buttonDisabled"
         @click="bekraftaBeslut(handlaggningId, { avslutstyp: selectedAvslutstyp, beslutstyp: selectedBeslutstyp, beslutsutfall: selectedBeslutsutfall })"
       >

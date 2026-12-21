@@ -164,6 +164,17 @@ test.describe("BekraftaBeslutKomponent", () => {
     expect(doneBody.handlaggningId).toBe(mockBeslutsData.handlaggning_id);
   });
 
+  // FKPOC-1648: FKUI 6.52+ kräver size/variant på FButton, annars tappar knappen stilen.
+  // Utseendet ska vara som före uppgraderingen: medium primary.
+  test("visar Bekräfta beslut som FKUI-knapp i medium primary", async ({ page }) => {
+    await mockBffApis(page);
+    await gotoApp(page);
+
+    const button = page.getByRole("button", { name: "Bekräfta beslut", exact: true });
+    await expect(button).toHaveClass(/\bbutton--primary\b/);
+    await expect(button).toHaveClass(/\bbutton--medium\b/);
+  });
+
   test("knappen är inaktiverad tills alla tre val är gjorda", async ({ page }) => {
     await mockBffApis(page);
     await gotoApp(page);
@@ -177,6 +188,29 @@ test.describe("BekraftaBeslutKomponent", () => {
     await expect(button).toBeDisabled();
     await page.locator("#beslutsutfall").selectOption({ label: "Ja" });
     await expect(button).toBeEnabled();
+  });
+
+  // Sedan FKUI 6.65 är inaktiverade knappar bara aria-disabled och går att klicka på.
+  // Det är FButtons egen spärr som ska hindra att något skickas.
+  test("skickar inget när den inaktiverade knappen klickas", async ({ page }) => {
+    await mockBffApis(page);
+    await gotoApp(page);
+
+    const bffAnrop: string[] = [];
+    page.on("request", (req) => {
+      if (req.method() !== "GET" && req.url().includes("/api/regel/bekraftabeslut")) {
+        bffAnrop.push(`${req.method()} ${req.url()}`);
+      }
+    });
+
+    await page.locator("#avslutstyp").selectOption({ label: "Automatiskt avslut" });
+    const button = page.getByRole("button", { name: "Bekräfta beslut", exact: true });
+    await expect(button).toBeDisabled();
+    await button.click({ force: true });
+    await page.waitForTimeout(300);
+
+    expect(bffAnrop).toEqual([]);
+    await expect(button).toHaveText("Bekräfta beslut");
   });
 
   test("visar fel när fastställt-status saknas i referensdata", async ({ page }) => {

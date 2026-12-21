@@ -13,8 +13,8 @@ export default defineConfig({
         "./BekraftaBeslut": "./src/components/BekraftaBeslutKomponent.vue",
       },
       shared: {
-        vue: { singleton: true, requiredVersion: "^3.5.24" },
-        "@fkui/vue": { singleton: true, requiredVersion: "^6.26.0" },
+        vue: { singleton: true, requiredVersion: "^3.5.40" },
+        "@fkui/vue": { singleton: true, requiredVersion: "^6.65.0" },
         pinia: { singleton: true, requiredVersion: "^3.0.4" },
       },
       manifest: true,
