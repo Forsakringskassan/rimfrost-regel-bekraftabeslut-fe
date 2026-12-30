@@ -2,6 +2,19 @@
 
 Changelog of rimfrost-regel-bekraftabeslut-fe.
 
+## 0.1.0 (2026-12-21)
+
+### Features
+
+-  upgrade FKUI to 6.65.0 and vue to ^3.5.40 (FKPOC-1648) ([6d759](https://github.com/Forsakringskassan/rimfrost-regel-bekraftabeslut-fe/commit/6d75920040b99e0) LisaWedin_Ductus)  
+
+### Bug Fixes
+
+-  address review comments (FKPOC-1648) ([255d4](https://github.com/Forsakringskassan/rimfrost-regel-bekraftabeslut-fe/commit/255d4a8f995c422) LisaWedin_Ductus)  
+
+### Other changes
+
+
 ## 0.0.6 (2026-12-08)
 
 ### Bug Fixes
